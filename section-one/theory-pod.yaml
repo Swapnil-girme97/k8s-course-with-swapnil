@@ -1,0 +1,47 @@
+apiVersion: v1     # apiVersion is the version of the Kubernetes API that you are using to create this object. In this case, we are using v1, which is the stable version of the API.
+kind: Pod          # pod is a smallest deployable unit in kubernetes, it can contain one or more containers
+# metadata: is the data that helps uniquely identify the object, including a name string, UID, and optional namespace. It also includes labels and annotations that can be used to organize and categorize objects.  
+# name : The name of the pod is "MYAPP". This is a unique identifier for the pod within the namespace.
+# namespace: The namespace for the pod is "default". This is the namespace in which the pod will be created. If no namespace is specified, the pod will be created in the default namespace.
+# labels: Labels are key-value pairs that can be used to organize and categorize objects. In this case, the pod has a single label with the key "app" and the value "MYAPP". This label can be used to select and filter pods based on their labels.
+# app.kubernates.io/name: app.kubernates.io/name is a label that specifies the name of the application. In this case, it is set to grade-submission.
+# app.kubernates.io/component: app.kubernates.io/component is a label that specifies the component of the application. In this case, it is set to frontend.
+# app.kubernates.io/instance: app.kubernates.io/instance is a label that specifies the instance of the application. In this case, it is set to grade-submission-portal.
+metadata:
+  name: "MYAPP"
+  namespace: default
+  labels:
+    app: "MYAPP"
+spec: #spec is the specification of the desired behavior of the pod. It includes information about the containers that will run in the pod, as well as other settings such as volumes and restart policies. 
+  containers: # containers is a list of container specifications that will run in the pod. Each container specification includes information about the container image, resources, environment variables, ports, and volume mounts.
+  - name: MYAPP # The name of the container is "MYAPP". This is a unique identifier for the container within the pod.
+    image: "debian-slim:latest" # The image for the container is "debian-slim:latest". This is the Docker image that will be used to create the container. The "latest" tag indicates that the most recent version of the image will be used.
+    resources: # resources is a specification of the compute resources required by the container. It includes information about the CPU and memory limits and requests for the container.
+      limits: # limits are the maximum amount of compute resources that the container can use. In this case, the container is limited to 200 milliCPU and 500 MiB of memory.
+        cpu: 200m # The CPU limit for the container is 200 milliCPU.
+        memory: 500Mi # The memory limit for the container is 500 MiB.
+      requests: # requests are the minimum amount of compute resources that the container is guaranteed to have. In this case, the container is guaranteed to have 100 milliCPU and 200 MiB of memory.
+        cpu: 100m # The CPU request for the container is 100 milliCPU.
+        memory: 200Mi # The memory request for the container is 200 MiB.
+    env:      # env is a list of environment variables that will be set in the container. Each environment variable includes a name and a value. In this case, the container has a single environment variable named "DB_HOST" that is set to the value of the "DB_HOST" key in the "MYAPP" ConfigMap.
+    - name: DB_HOST # The name of the environment variable is "DB_HOST". This is the name that will be used to reference the environment variable in the container.
+      valueFrom:    # valueFrom is a specification of how the value of the environment variable will be obtained. In this case, the value will be obtained from a key in a ConfigMap.
+        configMapKeyRef: # configMapKeyRef is a reference to a key in a ConfigMap. It includes the name of the ConfigMap and the key that will be used to obtain the value of the environment variable.
+          name: MYAPP    # The name of the ConfigMap is "MYAPP". This is the name of the ConfigMap that contains the key that will be used to obtain the value of the environment variable.
+          key: DB_HOST  # The key in the ConfigMap that will be used to obtain the value of the environment variable is "DB_HOST". This is the key that contains the value that will be set for the "DB_HOST" environment variable in the container.
+    ports:              # ports is a list of ports that will be exposed by the container. Each port specification includes the container port number and an optional name for the port. In this case, the container has a single port that is exposed on port 80 and is named "http".
+    - containerPort:  80 # The container port number is 80. This is the port that will be exposed by the container and can be accessed by other containers in the pod or by external clients.
+      name:  http       # The name of the port is "http". This is an optional name that can be used to reference the port in other parts of the pod specification.
+    volumeMounts:      # volumeMounts is a list of volume mounts that will be mounted into the container. Each volume mount specification includes the name of the volume and the path in the container where the volume will be mounted. In this case, the container has a single volume mount that mounts a volume named "localtime" at the path "/etc/localtime".
+    - name: localtime # The name of the volume mount is "localtime". This is the name of the volume that will be mounted into the container.
+      mountPath: /etc/localtime # The path in the container where the volume will be mounted is "/etc/localtime". This is the path where the volume will be accessible in the container.
+  volumes:               # volumes is a list of volumes that will be available to the containers in the pod. Each volume specification includes the name of the volume and the type of volume. In this case, the pod has a single volume named "localtime" that is a hostPath volume.
+    - name: localtime    #name - is a unique identifier for the volume within the pod. In this case, the volume is named "localtime".
+      hostPath:          #hostPath is a type of volume that mounts a file or directory from the host node's filesystem into the pod. In this case, the volume is mounted from the host path "/usr/share/zoneinfo/Asia/Shanghai".
+        path: /usr/share/zoneinfo/Asia/Shanghai #path - is the path on the host node's filesystem that will be mounted into the pod. In this case, the volume is mounted from the host path "/usr/share/zoneinfo/Asia/Shanghai".
+  restartPolicy: Always # restartPolicy is the policy that determines how the pod will be restarted if it fails. In this case, the policy is set to "Always", which means that the pod will be restarted automatically if it fails. Other possible values for restartPolicy are "OnFailure" and "Never".
+
+  #why we use a app.kubernates.io/ befer name of the label?
+  #The "app.kubernetes.io/" prefix is a convention used in Kubernetes to indicate that the label is part
+  #     of the Kubernetes application labeling standard. 
+  #     This standard provides a consistent way to label and organize Kubernetes resources, making it easier to manage and query them. By using this prefix, it helps to avoid naming conflicts with other labels that may be used in the cluster.
