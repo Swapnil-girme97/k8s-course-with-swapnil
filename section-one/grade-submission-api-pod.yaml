@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grade-submission-api
+  namespace: default
+  labels:
+    app.kubernantes.io/name: grade-submission
+    app.kubernantes.io/component: backend
+    app.kubernantes.io/instance: grade-submission-api
+
+spec:
+  containers:
+  - name: grade-submission-api   
+    image: rslim087/kubernetes-course-grade-submission-api
+    resources:
+      limits:
+        cpu: 200m
+        memory: 500Mi
+      requests:
+        cpu: 100m
+        memory: 200Mi
+    
+    ports:
+    - containerPort: 3000
+
+  - name: grade-submission-api-health-checker
+    image: rslim087/kubernetes-course-grade-submission-api-health-checker
+    resources:
+      limits:
+        cpu: 200m
+        memory: 500Mi
+      requests:
+        cpu: 100m
+        memory: 200Mi  
+     
+    
